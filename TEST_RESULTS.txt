@@ -1,0 +1,67 @@
+PASS: CHECK client TCP responding
+PASS: CHECK UDP responding
+PASS: Unknown service
+PASS: MEASURE client three successful TCP attempts
+PASS: MEASURE UDP three successful attempts
+PASS: HISTORY and CHECK remain responsive during slow MEASURE
+PASS: MEASURE reports two UDP timeouts
+PASS: Stopped TCP service refused
+PASS: Stopped UDP service not responding
+PASS: HISTORY client filters service and shows state change
+PASS: Invalid port rejected
+PASS: Invalid attempts rejected
+PASS: Invalid request rejected: MEASURE tcp-test ²
+PASS: Invalid request rejected: CHECK bad|name
+PASS: Invalid request rejected: UNKNOWN
+PASS: 40 concurrent requests return complete responses
+PASS: Individual check log includes target port protocol result and attempts
+PASS: Concurrent log entries are complete
+
+Phase 2
+
+DNS enumeration (authorized lab records):
+  lab.test         A     127.0.0.1
+  lab.test         AAAA  ::1
+  lab.test         MX    10 mail.lab.test.
+  lab.test         NS    ns.lab.test.
+  lab.test         TXT   "authorized-local-lab"
+  ftp.lab.test     A     127.0.0.1
+  ssh.lab.test     A     127.0.0.1
+  mail.lab.test    A     127.0.0.1
+  ns.lab.test      A     127.0.0.1
+
+Banners:
+  FTP: 220 University Lab FTP ready
+  SSH: SSH-2.0-LabMonitor
+
+WHOIS (synthetic laboratory registry):
+Domain Name: LAB.TEST
+Registry: UNIVERSITY TRAINING FIXTURE (synthetic)
+Registrant: Local Lab Demo
+Name Server: NS.LAB.TEST
+Status: educational-only
+
+PASS: DNS enumeration, two banners and synthetic WHOIS
+PASS: Unknown DNS name returns NXDOMAIN without forwarding
+FTP login: verified
+FTP upload/download: verified (52 bytes)
+SHA-256: c99c77cda1e2e2caca48be92dc707aba20cce7ffd7b220d9c4323aafa38ac8c4
+
+PASS: FTP login and round-trip transfer match original bytes
+PASS: FTP rejects invalid password
+SSH login: verified (pinned host key)
+SSH predefined command [lab-info]: LAB-SSH-OK
+
+PASS: SSH pinned key, valid login and approved command
+PASS: Second approved SSH command
+PASS: SSH refuses untrusted host key
+PASS: SSH rejects invalid password
+PASS: SSH server rejects non-allowlisted command
+approved marker: ACCEPTED (LAB-MARKER observed; no code executed)
+unexpected marker: BLOCKED (schema or marker policy)
+malformed message: BLOCKED (invalid JSON)
+Simulation only: no shell, executable payload, vulnerability or persistence.
+
+PASS: Marker simulation accepts only approved inert JSON
+
+TOTAL: 28 checks passed.
