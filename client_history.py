@@ -9,6 +9,7 @@ Usage examples:
     python client_history.py 127.0.0.1 9000
     python client_history.py 127.0.0.1 9000 --service tcp-test
 """
+
 import argparse
 import sys
 

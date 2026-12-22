@@ -19,13 +19,14 @@ Agreed team protocol (TCP, text based, one request per connection, UTF-8):
       HISTORY    : OK <count>
                    <timestamp>|<service>|<outcome>          (one per record)
 """
+
 import argparse
 import socket
 
 ENCODING = "utf-8"
-MAX_LINE = 1024          # maximum request size in bytes
-MAX_ATTEMPTS = 20        # maximum MEASURE attempts accepted by the server
-CHECK_TIMEOUT = 2.0      # seconds the server waits for a lab service
+MAX_LINE = 1024  # maximum request size in bytes
+MAX_ATTEMPTS = 20  # maximum MEASURE attempts accepted by the server
+CHECK_TIMEOUT = 2.0  # seconds the server waits for a lab service
 
 
 class ClientError(Exception):
@@ -39,7 +40,9 @@ def valid_port(text):
     except ValueError:
         raise argparse.ArgumentTypeError("invalid port '%s': must be an integer" % text)
     if not 1 <= port <= 65535:
-        raise argparse.ArgumentTypeError("invalid port %d: must be between 1 and 65535" % port)
+        raise argparse.ArgumentTypeError(
+            "invalid port %d: must be between 1 and 65535" % port
+        )
     return port
 
 
@@ -48,9 +51,13 @@ def positive_int(text):
     try:
         value = int(text)
     except ValueError:
-        raise argparse.ArgumentTypeError("invalid number '%s': must be an integer" % text)
-    if value < 1:
-        raise argparse.ArgumentTypeError("invalid number %d: must be at least 1" % value)
+        raise argparse.ArgumentTypeError(
+            "invalid number '%s': must be an integer" % text
+        )
+    if not 1 <= value <= MAX_ATTEMPTS:
+        raise argparse.ArgumentTypeError(
+            "attempts must be between 1 and %d" % MAX_ATTEMPTS
+        )
     return value
 
 
@@ -72,7 +79,9 @@ def send_request(host, port, request, timeout):
     except socket.gaierror as err:
         raise ClientError("Cannot resolve host '%s': %s" % (host, err))
     except ConnectionRefusedError:
-        raise ClientError("Connection refused: no server is listening on %s:%d" % (host, port))
+        raise ClientError(
+            "Connection refused: no server is listening on %s:%d" % (host, port)
+        )
     except socket.timeout:
         raise ClientError("Timed out while talking to the server %s:%d" % (host, port))
     except OSError as err:
@@ -82,6 +91,8 @@ def send_request(host, port, request, timeout):
     lines = text.splitlines()
     if not lines:
         raise ClientError("Empty response from the server")
-    if lines[0].startswith("ERROR"):
+    if lines[0] == "ERROR" or lines[0].startswith("ERROR "):
         raise ClientError("Server error: " + lines[0][5:].strip())
+    if lines[0] != "OK" and not lines[0].startswith("OK "):
+        raise ClientError("Invalid response from the server")
     return lines

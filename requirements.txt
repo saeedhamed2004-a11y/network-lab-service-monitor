@@ -1,1 +1,4 @@
-# No external dependencies are required: the project uses only Python's standard library (Python 3.8+).
+# Phase 1 uses Python's standard library. Phase 2 uses these lab libraries.
+dnspython==2.9.2
+paramiko==5.1.0
+pyftpdlib==2.2.0

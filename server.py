@@ -10,6 +10,7 @@ Usage example:
     python server.py --port 9000
     python server.py --port 9000 --service web:127.0.0.1:9101:tcp --service echo:127.0.0.1:9102:udp
 """
+
 import argparse
 import os
 import socket
@@ -19,11 +20,11 @@ import time
 from collections import deque
 from datetime import datetime
 
-from protocol import (ENCODING, MAX_ATTEMPTS, MAX_LINE, CHECK_TIMEOUT, valid_port)
+from protocol import ENCODING, MAX_ATTEMPTS, MAX_LINE, CHECK_TIMEOUT, valid_port
 
 DEFAULT_SERVICES = ["tcp-test:127.0.0.1:9101:tcp", "udp-echo:127.0.0.1:9102:udp"]
-HISTORY_LIMIT = 20       # records returned by HISTORY
-HISTORY_STORE = 1000     # records kept in memory
+HISTORY_LIMIT = 20  # records returned by HISTORY
+HISTORY_STORE = 1000  # records kept in memory
 
 
 def now():
@@ -36,11 +37,13 @@ class Logger:
     def __init__(self, log_dir):
         try:
             os.makedirs(log_dir, exist_ok=True)
-            name = "monitor_%s.log" % datetime.now().strftime("%Y%m%d_%H%M%S")
+            name = "monitor_%s.log" % datetime.now().strftime("%Y%m%d_%H%M%S_%f")
             self.path = os.path.join(log_dir, name)
             self._file = open(self.path, "a", encoding="utf-8")
         except OSError as err:
-            raise SystemExit("Error: cannot create log file in '%s': %s" % (log_dir, err))
+            raise SystemExit(
+                "Error: cannot create log file in '%s': %s" % (log_dir, err)
+            )
         self._lock = threading.Lock()
 
     def write(self, message):
@@ -49,7 +52,10 @@ class Logger:
             try:
                 self._file.write(line)
                 self._file.flush()
-            except OSError as err:          # keep serving even if the disk fails
+            except (
+                OSError,
+                ValueError,
+            ) as err:  # keep serving if the log is unavailable
                 print("Log write error:", err, file=sys.stderr)
 
     def close(self):
@@ -85,6 +91,10 @@ def parse_service(text):
     proto = proto.lower()
     if not name or not host:
         raise ValueError("service '%s' has an empty name or host" % text)
+    if not all(c.isascii() and (c.isalnum() or c in "-_.") for c in name):
+        raise ValueError(
+            "service name must use letters, digits, hyphens, underscores or dots"
+        )
     if proto not in ("tcp", "udp"):
         raise ValueError("service '%s': protocol must be tcp or udp" % text)
     try:
@@ -133,78 +143,146 @@ class MonitorServer:
         self.history = History()
         self.sock = None
 
+    def record_check(self, name, svc, status, ms=None, attempt=None):
+        """Record each individual check, not just the request summary."""
+        self.history.add(name, status)
+        target = svc["host"] if svc else "(unknown)"
+        port = svc["port"] if svc else "(unknown)"
+        proto = svc["proto"] if svc else "(unknown)"
+        self.logger.write(
+            "check service=%r | target=%s | port=%s | protocol=%s | "
+            "attempt=%s | outcome=%s | elapsed_ms=%s"
+            % (
+                name,
+                target,
+                port,
+                proto,
+                attempt if attempt is not None else "-",
+                status,
+                "%.3f" % ms if ms is not None else "-",
+            )
+        )
+
     # ---------- request handlers ----------
     def do_check(self, args):
         if len(args) != 1:
             return ["ERROR Usage: CHECK <service>"], "bad request"
         name = args[0]
+        if not all(c.isascii() and (c.isalnum() or c in "-_.") for c in name):
+            return ["ERROR Invalid service name"], "bad request"
         svc = self.services.get(name)
         if svc is None:
-            self.history.add(name, "Unknown service")
+            self.record_check(name, None, "Unknown service")
             return ["OK Unknown service"], "CHECK %s -> Unknown service" % name
-        status, _ = check_service(svc)
-        self.history.add(name, status)
+        status, ms = check_service(svc)
+        self.record_check(name, svc, status, ms)
         return ["OK " + status], "CHECK %s -> %s" % (name, status)
 
     def do_measure(self, args):
-        if len(args) != 2 or not args[1].isdigit():
+        if (
+            len(args) != 2
+            or not args[1].isascii()
+            or not args[1].isdigit()
+            or len(args[1]) > 3
+        ):
             return ["ERROR Usage: MEASURE <service> <attempts>"], "bad request"
         name, attempts = args[0], int(args[1])
         if not 1 <= attempts <= MAX_ATTEMPTS:
-            return ["ERROR attempts must be between 1 and %d" % MAX_ATTEMPTS], "bad request"
+            return [
+                "ERROR attempts must be between 1 and %d" % MAX_ATTEMPTS
+            ], "bad request"
+        if not all(c.isascii() and (c.isalnum() or c in "-_.") for c in name):
+            return ["ERROR Invalid service name"], "bad request"
         svc = self.services.get(name)
         if svc is None:
-            self.history.add(name, "Unknown service")
-            return ["ERROR Unknown service: " + name], "MEASURE %s -> Unknown service" % name
+            self.record_check(name, None, "Unknown service")
+            return [
+                "ERROR Unknown service: " + name
+            ], "MEASURE %s -> Unknown service" % name
         lines, ok, timeouts, other = ["OK"], 0, 0, 0
         for i in range(1, attempts + 1):
             status, ms = check_service(svc)
-            self.history.add(name, status)
+            self.record_check(name, svc, status, ms, i)
             if status == "Responding":
                 ok += 1
             elif status == "No response":
                 timeouts += 1
             else:
                 other += 1
-            lines.append("ATTEMPT %d %s %s" % (i, "%.3f" % ms if ms is not None else "-", status))
-        lines.append("SUMMARY attempts=%d successful=%d timeouts=%d other_failures=%d"
-                     % (attempts, ok, timeouts, other))
-        return lines, "MEASURE %s x%d -> successful=%d timeouts=%d other=%d" % (name, attempts, ok, timeouts, other)
+            lines.append(
+                "ATTEMPT %d %s %s" % (i, "%.3f" % ms if ms is not None else "-", status)
+            )
+        lines.append(
+            "SUMMARY attempts=%d successful=%d timeouts=%d other_failures=%d"
+            % (attempts, ok, timeouts, other)
+        )
+        return lines, "MEASURE %s x%d -> successful=%d timeouts=%d other=%d" % (
+            name,
+            attempts,
+            ok,
+            timeouts,
+            other,
+        )
 
     def do_history(self, args):
         if len(args) > 1:
             return ["ERROR Usage: HISTORY [service]"], "bad request"
         records = self.history.recent(args[0] if args else None)
         lines = ["OK %d" % len(records)] + ["%s|%s|%s" % r for r in records]
-        return lines, "HISTORY %s -> %d records" % (args[0] if args else "(all)", len(records))
+        return lines, "HISTORY %s -> %d records" % (
+            args[0] if args else "(all)",
+            len(records),
+        )
 
     # ---------- connection handling ----------
     def handle_client(self, conn, addr):
         who = "%s:%d" % addr
+        request = "(not decoded)"
+        outcome = "connection error"
         try:
             conn.settimeout(10)
             data = b""
-            while b"\n" not in data and len(data) < MAX_LINE:
-                chunk = conn.recv(MAX_LINE)
+            # One bounded, newline-terminated UTF-8 request per connection.
+            while b"\n" not in data and len(data) <= MAX_LINE:
+                chunk = conn.recv(min(256, MAX_LINE + 1 - len(data)))
                 if not chunk:
                     break
                 data += chunk
-            request = data.decode(ENCODING, errors="replace").strip()
-            parts = request.split()
-            if not parts:
-                lines, outcome = ["ERROR Empty request"], "bad request"
+                if len(data) > MAX_LINE:
+                    break
+            if b"\n" not in data or len(data.split(b"\n", 1)[0]) >= MAX_LINE:
+                lines, outcome = [
+                    "ERROR Request must be one bounded line ending in newline"
+                ], "bad framing"
             else:
-                handler = {"CHECK": self.do_check, "MEASURE": self.do_measure,
-                           "HISTORY": self.do_history}.get(parts[0].upper())
-                if handler is None:
-                    lines, outcome = ["ERROR Unknown command: " + parts[0]], "bad request"
+                raw, trailing = data.split(b"\n", 1)
+                if trailing:
+                    raise ValueError("Only one request is allowed per connection")
+                request = raw.decode(ENCODING).strip()
+                parts = request.split()
+                handlers = {
+                    "CHECK": self.do_check,
+                    "MEASURE": self.do_measure,
+                    "HISTORY": self.do_history,
+                }
+                if not parts:
+                    lines, outcome = ["ERROR Empty request"], "bad request"
+                elif parts[0].upper() not in handlers:
+                    lines, outcome = ["ERROR Unknown command"], "bad request"
                 else:
-                    lines, outcome = handler(parts[1:])
+                    lines, outcome = handlers[parts[0].upper()](parts[1:])
             conn.sendall(("\n".join(lines) + "\n").encode(ENCODING))
-            self.logger.write("%s | request='%s' | outcome=%s" % (who, request, outcome))
+        except (ValueError, UnicodeError) as err:
+            outcome = "invalid request: %s" % err
+            try:
+                conn.sendall(b"ERROR Invalid request\n")
+            except OSError:
+                pass
         except OSError as err:
-            self.logger.write("%s | connection error: %s" % (who, err))
+            outcome += " | network error: %s" % err
         finally:
+            # repr prevents a malicious newline in user input from forging entries.
+            self.logger.write("%s | request=%r | outcome=%r" % (who, request, outcome))
             conn.close()
 
     def serve(self):
@@ -213,19 +291,25 @@ class MonitorServer:
         try:
             self.sock.bind((self.host, self.port))
         except OSError as err:
-            raise SystemExit("Error: cannot bind to %s:%d: %s" % (self.host, self.port, err))
+            raise SystemExit(
+                "Error: cannot bind to %s:%d: %s" % (self.host, self.port, err)
+            )
         self.sock.listen(10)
         print("[*] Monitoring server listening on %s:%d" % (self.host, self.port))
         print("[*] Approved services:")
         for s in self.services.values():
-            print("    %-12s %s:%d (%s)" % (s["name"], s["host"], s["port"], s["proto"]))
+            print(
+                "    %-12s %s:%d (%s)" % (s["name"], s["host"], s["port"], s["proto"])
+            )
         print("[*] Log file:", self.logger.path)
         self.logger.write("server started on %s:%d" % (self.host, self.port))
         try:
             while True:
                 conn, addr = self.sock.accept()
                 # one worker thread per client connection
-                threading.Thread(target=self.handle_client, args=(conn, addr), daemon=True).start()
+                threading.Thread(
+                    target=self.handle_client, args=(conn, addr), daemon=True
+                ).start()
         except KeyboardInterrupt:
             print("\n[*] Shutting down")
         finally:
@@ -236,11 +320,22 @@ class MonitorServer:
 
 def main():
     parser = argparse.ArgumentParser(description="Network Lab Service Monitor server")
-    parser.add_argument("--host", default="127.0.0.1", help="address to listen on (default 127.0.0.1)")
-    parser.add_argument("--port", type=valid_port, default=9000, help="port to listen on (default 9000)")
-    parser.add_argument("--service", action="append", metavar="NAME:HOST:PORT:PROTO",
-                        help="approved lab service (repeatable). Default: %s" % ", ".join(DEFAULT_SERVICES))
-    parser.add_argument("--log-dir", default="logs", help="log directory (default ./logs)")
+    parser.add_argument(
+        "--host", default="127.0.0.1", help="address to listen on (default 127.0.0.1)"
+    )
+    parser.add_argument(
+        "--port", type=valid_port, default=9000, help="port to listen on (default 9000)"
+    )
+    parser.add_argument(
+        "--service",
+        action="append",
+        metavar="NAME:HOST:PORT:PROTO",
+        help="approved lab service (repeatable). Default: %s"
+        % ", ".join(DEFAULT_SERVICES),
+    )
+    parser.add_argument(
+        "--log-dir", default="logs", help="log directory (default ./logs)"
+    )
     args = parser.parse_args()
     try:
         services = [parse_service(s) for s in (args.service or DEFAULT_SERVICES)]

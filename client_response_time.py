@@ -9,6 +9,7 @@ attempts and timeouts.
 Usage example:
     python client_response_time.py 127.0.0.1 9000 tcp-test 5
 """
+
 import argparse
 import sys
 
@@ -16,7 +17,9 @@ from protocol import CHECK_TIMEOUT, ClientError, positive_int, send_request, val
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Service response time client (MEASURE)")
+    parser = argparse.ArgumentParser(
+        description="Service response time client (MEASURE)"
+    )
     parser.add_argument("host", help="monitoring server address")
     parser.add_argument("port", type=valid_port, help="monitoring server port")
     parser.add_argument("service", help="name of the lab service to measure")
@@ -25,8 +28,12 @@ def main():
     # allow enough time for every attempt to time out on the server side
     timeout = args.attempts * CHECK_TIMEOUT + 10
     try:
-        lines = send_request(args.host, args.port,
-                             "MEASURE %s %d" % (args.service, args.attempts), timeout=timeout)
+        lines = send_request(
+            args.host,
+            args.port,
+            "MEASURE %s %d" % (args.service, args.attempts),
+            timeout=timeout,
+        )
     except ClientError as err:
         print("Error:", err)
         sys.exit(1)
@@ -40,7 +47,10 @@ def main():
             print("  Attempt %s: %-10s %s" % (number, shown, status))
         elif parts[0] == "SUMMARY":
             values = dict(item.split("=") for item in line.split()[1:])
-            print("Successful attempts: %s / %s" % (values["successful"], values["attempts"]))
+            print(
+                "Successful attempts: %s / %s"
+                % (values["successful"], values["attempts"])
+            )
             print("Timeouts: %s" % values["timeouts"])
             print("Other failures: %s" % values["other_failures"])
 

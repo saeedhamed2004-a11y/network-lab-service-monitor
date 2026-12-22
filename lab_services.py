@@ -9,9 +9,9 @@ Usage examples:
     python lab_services.py tcp 9101
     python lab_services.py udp 9102
 """
+
 import argparse
 import socket
-import threading
 
 from protocol import valid_port
 
@@ -54,7 +54,9 @@ def main():
     try:
         (run_tcp if args.protocol == "tcp" else run_udp)(args.port)
     except OSError as err:
-        raise SystemExit("Error: cannot start service on port %d: %s" % (args.port, err))
+        raise SystemExit(
+            "Error: cannot start service on port %d: %s" % (args.port, err)
+        )
 
 
 if __name__ == "__main__":

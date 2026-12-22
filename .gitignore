@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+logs/
+lab_runtime/
+test_results/
