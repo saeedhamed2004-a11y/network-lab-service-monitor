@@ -1,0 +1,109 @@
+[2026-12-16 17:25:44] server started on 127.0.0.1:19000
+[2026-12-16 17:25:44] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Responding | elapsed_ms=1.579
+[2026-12-16 17:25:44] 127.0.0.1:43670 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Responding'
+[2026-12-16 17:25:44] check service='udp-echo' | target=127.0.0.1 | port=19102 | protocol=udp | attempt=- | outcome=Responding | elapsed_ms=0.494
+[2026-12-16 17:25:44] 127.0.0.1:43678 | request='CHECK udp-echo' | outcome='CHECK udp-echo -> Responding'
+[2026-12-16 17:25:44] check service='unknown' | target=(unknown) | port=(unknown) | protocol=(unknown) | attempt=- | outcome=Unknown service | elapsed_ms=-
+[2026-12-16 17:25:44] 127.0.0.1:43682 | request='CHECK unknown' | outcome='CHECK unknown -> Unknown service'
+[2026-12-16 17:25:44] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=1 | outcome=Responding | elapsed_ms=0.282
+[2026-12-16 17:25:44] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=2 | outcome=Responding | elapsed_ms=0.103
+[2026-12-16 17:25:44] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=3 | outcome=Responding | elapsed_ms=0.154
+[2026-12-16 17:25:44] 127.0.0.1:43684 | request='MEASURE tcp-test 3' | outcome='MEASURE tcp-test x3 -> successful=3 timeouts=0 other=0'
+[2026-12-16 17:25:44] check service='udp-echo' | target=127.0.0.1 | port=19102 | protocol=udp | attempt=1 | outcome=Responding | elapsed_ms=0.306
+[2026-12-16 17:25:44] check service='udp-echo' | target=127.0.0.1 | port=19102 | protocol=udp | attempt=2 | outcome=Responding | elapsed_ms=0.095
+[2026-12-16 17:25:44] check service='udp-echo' | target=127.0.0.1 | port=19102 | protocol=udp | attempt=3 | outcome=Responding | elapsed_ms=0.065
+[2026-12-16 17:25:44] 127.0.0.1:43690 | request='MEASURE udp-echo 3' | outcome='MEASURE udp-echo x3 -> successful=3 timeouts=0 other=0'
+[2026-12-16 17:25:44] 127.0.0.1:43706 | request='HISTORY tcp-test' | outcome='HISTORY tcp-test -> 4 records'
+[2026-12-16 17:25:44] check service='udp-echo' | target=127.0.0.1 | port=19102 | protocol=udp | attempt=- | outcome=Responding | elapsed_ms=0.219
+[2026-12-16 17:25:44] 127.0.0.1:43722 | request='CHECK udp-echo' | outcome='CHECK udp-echo -> Responding'
+[2026-12-16 17:25:46] check service='silent' | target=127.0.0.1 | port=19103 | protocol=udp | attempt=1 | outcome=No response | elapsed_ms=-
+[2026-12-16 17:25:48] check service='silent' | target=127.0.0.1 | port=19103 | protocol=udp | attempt=2 | outcome=No response | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:43698 | request='MEASURE silent 2' | outcome='MEASURE silent x2 -> successful=0 timeouts=2 other=0'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42390 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='udp-echo' | target=127.0.0.1 | port=19102 | protocol=udp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42398 | request='CHECK udp-echo' | outcome='CHECK udp-echo -> Connection refused'
+[2026-12-16 17:25:48] 127.0.0.1:42400 | request='HISTORY tcp-test' | outcome='HISTORY tcp-test -> 5 records'
+[2026-12-16 17:25:48] 127.0.0.1:42408 | request='MEASURE tcp-test ²' | outcome='bad request'
+[2026-12-16 17:25:48] 127.0.0.1:42416 | request='CHECK bad|name' | outcome='bad request'
+[2026-12-16 17:25:48] 127.0.0.1:42418 | request='UNKNOWN' | outcome='bad request'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42430 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42432 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42446 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42450 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42478 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42454 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42518 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] 127.0.0.1:42464 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] 127.0.0.1:42490 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42504 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42520 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42532 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42546 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42554 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42572 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42586 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42592 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42566 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] 127.0.0.1:42604 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42632 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42618 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42642 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42654 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42670 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42710 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] 127.0.0.1:42696 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42720 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42766 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42702 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] 127.0.0.1:42684 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42780 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42788 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42796 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42810 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42836 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:48] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:48] 127.0.0.1:42826 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:49] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:49] 127.0.0.1:42744 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:49] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:49] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:49] check service='tcp-test' | target=127.0.0.1 | port=19101 | protocol=tcp | attempt=- | outcome=Connection refused | elapsed_ms=-
+[2026-12-16 17:25:49] 127.0.0.1:42734 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:49] 127.0.0.1:42746 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
+[2026-12-16 17:25:49] 127.0.0.1:42754 | request='CHECK tcp-test' | outcome='CHECK tcp-test -> Connection refused'
